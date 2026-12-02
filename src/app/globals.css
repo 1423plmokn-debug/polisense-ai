@@ -1,26 +1,288 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f9ff;
+  --foreground: #0f172a;
+  --cobalt: #0066ff;
+  --cyan-electric: #00c2ff;
+  --emerald-live: #10b981;
+  --ice-canvas: #f4f9ff;
+  --ice-border: #e0f2fe;
+  --ice-surface: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cobalt: #0066ff;
+  --color-electric-cobalt: #0066ff;
+  --color-cyan-electric: #00c2ff;
+  --color-electric-cyan: #00c2ff;
+  --color-emerald-live: #10b981;
+  --color-ice-canvas: #f4f9ff;
+  --color-ice-border: #e0f2fe;
+  --color-ice-surface: #ffffff;
+  --color-slate-ink: #0f172a;
+  --color-slate-muted: #64748b;
+
+  --font-sans: var(--font-active, var(--font-en), var(--font-ar), ui-sans-serif, system-ui, sans-serif);
+  --font-display: var(--font-en), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-ar), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --animate-icy-shimmer: icy-shimmer 1.8s ease-in-out infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@utility font-en {
+  font-family: var(--font-en), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@utility font-ar {
+  font-family: var(--font-ar), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* Dynamic bilingual font binding driven by <html lang="..."> */
+html {
+  --font-active: var(--font-en), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-active);
+  color-scheme: light;
+  background-color: #f4f9ff;
+}
+
+html[lang="en"] {
+  --font-active: var(--font-en), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html[lang="ar"] {
+  --font-active: var(--font-ar), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 body {
-  background: var(--background);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, #f4f9ff 0%, #f8fbff 42%, #ffffff 100%);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-active);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(0, 102, 255, 0.16);
+  color: #0f172a;
+}
+
+@keyframes icy-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@layer components {
+  /* 2.5D White Frosted Bento Card (GPU-composited blur(10px) for smooth scroll & transitions) */
+  .bento-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transform: translateZ(0);
+    border: 1px solid rgba(224, 242, 254, 0.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 20px 50px -12px rgba(0, 102, 255, 0.08),
+      0 4px 12px -2px rgba(15, 23, 42, 0.04);
+    border-radius: 22px;
+  }
+
+  /* High-blur frosted surface reserved for floating navigation bars & drawers */
+  .frosted-nav {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transform: translateZ(0);
+  }
+
+  @media (min-width: 768px) {
+    .bento-card {
+      border-radius: 26px;
+    }
+  }
+
+  .bento-card-interactive {
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease;
+  }
+
+  .bento-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 102, 255, 0.25);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      0 24px 54px -12px rgba(0, 102, 255, 0.14),
+      0 6px 16px -2px rgba(15, 23, 42, 0.06);
+  }
+
+  /* Electric Cobalt -> Cyan Primary CTA */
+  .btn-electric {
+    background: linear-gradient(135deg, #0066ff 0%, #00c2ff 100%);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 10px 24px -6px rgba(0, 102, 255, 0.35);
+    transition:
+      filter 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  .btn-electric:hover:not(:disabled) {
+    filter: brightness(1.07);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 14px 28px -6px rgba(0, 102, 255, 0.42),
+      0 4px 12px -2px rgba(0, 194, 255, 0.28);
+  }
+
+  .btn-electric:active:not(:disabled) {
+    transform: scale(0.975);
+    filter: brightness(0.98);
+  }
+
+  .btn-electric:focus-visible {
+    outline: 2px solid #0066ff;
+    outline-offset: 2px;
+  }
+
+  .btn-electric:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Glossy 40px / 44px Circular Icon Orbs */
+  .icon-orb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 245, 249, 0.92) 100%);
+    border: 1px solid rgba(224, 242, 254, 0.95);
+    color: #475569;
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+      inset 0 -2px 6px rgba(15, 23, 42, 0.05),
+      0 8px 18px -4px var(--orb-glow, rgba(0, 102, 255, 0.14));
+  }
+
+  @media (min-width: 768px) {
+    .icon-orb {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+
+  .icon-orb-cobalt {
+    --orb-glow: rgba(0, 102, 255, 0.25);
+    background: linear-gradient(160deg, rgba(239, 246, 255, 0.98) 0%, rgba(219, 234, 254, 0.9) 100%);
+    border-color: rgba(0, 102, 255, 0.22);
+    color: #0066ff;
+  }
+
+  .icon-orb-cyan {
+    --orb-glow: rgba(0, 194, 255, 0.26);
+    background: linear-gradient(160deg, rgba(236, 254, 255, 0.98) 0%, rgba(207, 250, 254, 0.9) 100%);
+    border-color: rgba(0, 194, 255, 0.28);
+    color: #0284c7;
+  }
+
+  .icon-orb-emerald {
+    --orb-glow: rgba(16, 185, 129, 0.24);
+    background: linear-gradient(160deg, rgba(236, 253, 245, 0.98) 0%, rgba(209, 250, 229, 0.9) 100%);
+    border-color: rgba(16, 185, 129, 0.26);
+    color: #059669;
+  }
+
+  .icon-orb-slate {
+    --orb-glow: rgba(100, 116, 139, 0.16);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 245, 249, 0.92) 100%);
+    border-color: rgba(203, 213, 225, 0.8);
+    color: #475569;
+  }
+
+  /* Icy Skeleton Loader */
+  .skeleton-icy {
+    background: linear-gradient(
+      105deg,
+      rgba(224, 242, 254, 0.55) 20%,
+      rgba(255, 255, 255, 0.94) 45%,
+      rgba(224, 242, 254, 0.65) 70%
+    );
+    background-size: 200% 100%;
+    animation: icy-shimmer 1.8s ease-in-out infinite;
+  }
+}
+
+@layer utilities {
+  .bg-ice-canvas-gradient {
+    background: linear-gradient(180deg, #f4f9ff 0%, #f8fbff 42%, #ffffff 100%);
+  }
+
+  .bg-radial-cobalt {
+    background: radial-gradient(
+      circle at center,
+      rgba(0, 102, 255, 0.14) 0%,
+      rgba(0, 102, 255, 0.05) 45%,
+      transparent 72%
+    );
+  }
+
+  .bg-radial-cyan {
+    background: radial-gradient(
+      circle at center,
+      rgba(0, 194, 255, 0.16) 0%,
+      rgba(0, 194, 255, 0.05) 45%,
+      transparent 72%
+    );
+  }
+
+  .bg-radial-emerald {
+    background: radial-gradient(
+      circle at center,
+      rgba(16, 185, 129, 0.12) 0%,
+      rgba(16, 185, 129, 0.04) 45%,
+      transparent 72%
+    );
+  }
+
+  .ambient-atmospheric-mesh {
+    background-image:
+      radial-gradient(640px circle at 15% 8%, rgba(0, 194, 255, 0.12), transparent 65%),
+      radial-gradient(720px circle at 85% 12%, rgba(0, 102, 255, 0.1), transparent 65%),
+      radial-gradient(560px circle at 50% 92%, rgba(224, 242, 254, 0.55), transparent 70%);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pb-safe {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-icy {
+    animation: none;
+  }
+
+  .btn-electric,
+  .bento-card-interactive {
+    transition: none;
+  }
 }

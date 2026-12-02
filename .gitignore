@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -10,11 +11,19 @@
 !.yarn/releases
 !.yarn/versions
 
+# python & backend virtualenvs / cache
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
 # testing
 /coverage
 
 # next.js
 /.next/
+.next/
 /out/
 
 # production
@@ -31,7 +40,13 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
+.env
+backend/.env
+.env.local
+.env*.local
 .env*
+!.env.example
+!backend/.env.example
 
 # vercel
 .vercel
