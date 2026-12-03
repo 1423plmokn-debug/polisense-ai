@@ -147,7 +147,7 @@ export function IncidentCard({
           <span className="truncate text-slate-muted">
             {t.routes.directorates.outageLabel}:
           </span>
-          <span className="font-bold text-slate-ink tabular-nums">
+          <span dir="ltr" className="font-bold text-slate-ink tabular-nums">
             {formatNumber(incident.outage_hours, locale)}{" "}
             {t.routes.directorates.hoursUnit}
           </span>
@@ -158,7 +158,7 @@ export function IncidentCard({
           <span className="truncate text-slate-muted">
             {t.routes.directorates.amperePriceLabel}:
           </span>
-          <span className="font-bold text-slate-ink tabular-nums">
+          <span dir="ltr" className="font-bold text-slate-ink tabular-nums">
             {formatNumber(incident.generator_amp_price_iqd, locale)}{" "}
             {t.routes.directorates.iqdUnit}
           </span>

@@ -36,8 +36,8 @@ export function DesktopNavLinks({ onNavigate }: NavLinksProps) {
               aria-current={active ? "page" : undefined}
               title={fullLabel}
               className={cn(
-                "relative inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full whitespace-nowrap",
-                "px-2.5 text-[11.5px] font-semibold transition-colors duration-150 lg:px-3 lg:text-xs xl:px-3.5 xl:text-[13px]",
+                "relative inline-flex min-h-[44px] min-w-[44px] shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-full whitespace-nowrap",
+                "px-2 text-[11px] font-semibold transition-colors duration-150 lg:px-3 lg:text-xs xl:px-3.5 xl:text-[13px]",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
                 active
                   ? "text-white"
@@ -90,8 +90,8 @@ export function DesktopNavLinksFallback({ onNavigate }: NavLinksProps) {
             href={route.href}
             onNavigate={onNavigate}
             className={cn(
-              "relative inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full whitespace-nowrap",
-              "px-2.5 text-[11.5px] font-semibold text-slate-muted transition-colors duration-150 hover:bg-sky-50/75 hover:text-slate-ink lg:px-3 lg:text-xs xl:px-3.5 xl:text-[13px]",
+              "relative inline-flex min-h-[44px] min-w-[44px] shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-full whitespace-nowrap",
+              "px-2 text-[11px] font-semibold text-slate-muted transition-colors duration-150 hover:bg-sky-50/75 hover:text-slate-ink lg:px-3 lg:text-xs xl:px-3.5 xl:text-[13px]",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
             )}
           >
@@ -132,7 +132,7 @@ export function MobileNavLinks({ onNavigate }: NavLinksProps) {
               aria-current={active ? "page" : undefined}
               aria-label={fullLabel}
               className={cn(
-                "relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-1.5 text-center transition-colors",
+                "relative flex min-h-[46px] min-w-[44px] touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-center transition-colors",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
                 active
                   ? "text-white"
@@ -144,7 +144,7 @@ export function MobileNavLinks({ onNavigate }: NavLinksProps) {
                   layoutId="polisense-mobile-nav-pill"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   aria-hidden="true"
-                  className="btn-electric absolute inset-0 rounded-[18px]"
+                  className="btn-electric absolute inset-0 rounded-2xl"
                 />
               )}
 
@@ -185,7 +185,7 @@ export function MobileNavLinksFallback({ onNavigate }: NavLinksProps) {
             href={route.href}
             onNavigate={onNavigate}
             aria-label={fullLabel}
-            className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-1.5 text-center text-slate-muted transition-colors hover:bg-sky-50/70 hover:text-slate-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+            className="flex min-h-[46px] min-w-[44px] touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-center text-slate-muted transition-colors hover:bg-sky-50/70 hover:text-slate-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
           >
             <Icon
               aria-hidden="true"

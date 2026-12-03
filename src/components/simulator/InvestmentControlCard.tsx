@@ -5,6 +5,7 @@ import {
   Building2,
   Calculator,
   CheckCircle2,
+  ChevronDown,
   Coins,
   Compass,
   MapPin,
@@ -119,6 +120,7 @@ export function InvestmentControlCard({
   const [inputRaw, setInputRaw] = useState<string>(() =>
     formatEditableAmount(budgetUsd, currency)
   );
+  const [advancedOpen, setAdvancedOpen] = useState<boolean>(false);
 
   const handleCurrencySwitch = (nextCurrency: BudgetCurrency) => {
     if (nextCurrency === currency) return;
@@ -215,7 +217,10 @@ export function InvestmentControlCard({
               <Coins className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
               {t.routes.simulator.currencyLabel}
             </span>
-            <span className="text-[11px] font-medium text-slate-muted tabular-nums">
+            <span
+              dir="ltr"
+              className="text-[11px] font-medium text-slate-muted tabular-nums"
+            >
               1 USD = {formatNumber(1310, locale, 0)} IQD
             </span>
           </div>
@@ -234,7 +239,7 @@ export function InvestmentControlCard({
                   aria-pressed={active}
                   onClick={() => handleCurrencySwitch(currOption)}
                   className={cn(
-                    "flex min-h-[44px] cursor-pointer items-center justify-center rounded-full px-3 text-xs font-bold transition-all",
+                    "flex min-h-[44px] touch-manipulation cursor-pointer items-center justify-center rounded-full px-3 text-xs font-bold transition-all",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
                     active
                       ? "btn-electric text-white"
@@ -244,54 +249,6 @@ export function InvestmentControlCard({
                   {currOption === "USD"
                     ? t.routes.simulator.usd
                     : t.routes.simulator.iqd}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-muted uppercase">
-            <Calculator
-              className="h-3.5 w-3.5 text-cobalt"
-              aria-hidden="true"
-            />
-            {t.routes.simulator.modeLabel}
-          </span>
-
-          <div
-            role="group"
-            aria-label={t.routes.simulator.modeLabel}
-            className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-          >
-            {(
-              [
-                {
-                  value: "fixed_budget" as const,
-                  label: t.routes.simulator.fixedBudgetMode,
-                },
-                {
-                  value: "resolve_deficit" as const,
-                  label: t.routes.simulator.resolveDeficitMode,
-                },
-              ] as const
-            ).map((option) => {
-              const active = mode === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onModeChange(option.value)}
-                  className={cn(
-                    "flex min-h-[44px] cursor-pointer items-center justify-center rounded-2xl border px-3 py-2 text-center text-xs font-semibold transition-all",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
-                    active
-                      ? "border-cobalt/40 bg-sky-50/90 text-cobalt shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_16px_-6px_rgba(0,102,255,0.22)] ring-1 ring-cobalt/20"
-                      : "border-ice-border bg-white/85 text-slate-600 hover:border-cobalt/25 hover:text-slate-ink"
-                  )}
-                >
-                  {option.label}
                 </button>
               );
             })}
@@ -308,10 +265,16 @@ export function InvestmentControlCard({
                 {t.routes.simulator.budgetCap}
               </label>
               <div className="flex flex-col items-end">
-                <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-cobalt tabular-nums">
+                <span
+                  dir="ltr"
+                  className="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-cobalt tabular-nums"
+                >
                   {formatCurrencyAmount(budgetUsd, currency, locale)}
                 </span>
-                <span className="mt-1 text-[11px] font-medium text-slate-muted tabular-nums">
+                <span
+                  dir="ltr"
+                  className="mt-1 text-[11px] font-medium text-slate-muted tabular-nums"
+                >
                   ≈{" "}
                   {formatCurrencyAmount(budgetUsd, secondaryCurrency, locale, {
                     compact: true,
@@ -334,9 +297,12 @@ export function InvestmentControlCard({
                   currency,
                   locale
                 )}
-                className="min-h-[44px] w-full cursor-pointer accent-cobalt"
+                className="min-h-[44px] w-full touch-manipulation cursor-pointer accent-cobalt"
               />
-              <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-medium text-slate-muted tabular-nums">
+              <div
+                dir="ltr"
+                className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-medium text-slate-muted tabular-nums"
+              >
                 {sliderTicks.map((tickUsd) => (
                   <span key={tickUsd}>
                     {formatCurrencyAmount(tickUsd, currency, locale, {
@@ -354,6 +320,7 @@ export function InvestmentControlCard({
               <div className="relative flex items-center">
                 <input
                   id={budgetInputId}
+                  dir="ltr"
                   type="number"
                   min={1}
                   step="any"
@@ -400,14 +367,14 @@ export function InvestmentControlCard({
                     aria-pressed={isPresetActive}
                     onClick={() => handlePresetSelect(preset.budgetUsd)}
                     className={cn(
-                      "flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border px-2.5 py-2 text-center text-xs font-semibold tabular-nums transition-all",
+                      "flex min-h-[44px] touch-manipulation cursor-pointer items-center justify-center rounded-xl border px-2.5 py-2 text-center text-xs font-semibold tabular-nums transition-all",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
                       isPresetActive
                         ? "border-cobalt/45 bg-sky-50 text-cobalt ring-1 ring-cobalt/20"
                         : "border-ice-border bg-white/90 text-slate-600 hover:border-cobalt/30 hover:text-cobalt"
                     )}
                   >
-                    <span className="truncate">
+                    <span dir="ltr" className="truncate">
                       {formatPresetLabel(preset, currency, locale, t)}
                     </span>
                   </button>
@@ -435,7 +402,94 @@ export function InvestmentControlCard({
           </div>
         )}
 
-        <div className="space-y-3 rounded-2xl border border-ice-border bg-white/75 p-3.5">
+        <div className="md:hidden">
+          <ElectricButton
+            type="button"
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={running}
+            disabled={!canRun}
+            icon={<Zap className="h-4 w-4" />}
+            onClick={onRunOptimization}
+          >
+            {t.actions.runOptimization}
+          </ElectricButton>
+        </div>
+
+        <button
+          type="button"
+          aria-expanded={advancedOpen}
+          onClick={() => setAdvancedOpen((prev) => !prev)}
+          className="flex min-h-[44px] w-full touch-manipulation cursor-pointer items-center justify-between gap-2 rounded-2xl border border-ice-border bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-ink shadow-xs transition hover:border-cobalt/30 hover:text-cobalt md:hidden"
+        >
+          <span>
+            {locale === "ar" ? "خيارات هندسية متقدمة" : "Advanced Parameters"}
+          </span>
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 shrink-0 text-cobalt transition-transform duration-200",
+              advancedOpen && "rotate-180"
+            )}
+            aria-hidden="true"
+          />
+        </button>
+
+        <div
+          className={cn(
+            "space-y-5",
+            advancedOpen ? "block" : "hidden md:block"
+          )}
+        >
+          <div className="space-y-2">
+            <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-muted uppercase">
+              <Calculator
+                className="h-3.5 w-3.5 text-cobalt"
+                aria-hidden="true"
+              />
+              {t.routes.simulator.modeLabel}
+            </span>
+
+            <div
+              role="group"
+              aria-label={t.routes.simulator.modeLabel}
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+            >
+              {(
+                [
+                  {
+                    value: "fixed_budget" as const,
+                    label: t.routes.simulator.fixedBudgetMode,
+                  },
+                  {
+                    value: "resolve_deficit" as const,
+                    label: t.routes.simulator.resolveDeficitMode,
+                  },
+                ] as const
+              ).map((option) => {
+                const active = mode === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onModeChange(option.value)}
+                    className={cn(
+                      "flex min-h-[44px] touch-manipulation cursor-pointer items-center justify-center rounded-2xl border px-3 py-2 text-center text-xs font-semibold transition-all",
+                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
+                      active
+                        ? "border-cobalt/40 bg-sky-50/90 text-cobalt shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_16px_-6px_rgba(0,102,255,0.22)] ring-1 ring-cobalt/20"
+                        : "border-ice-border bg-white/85 text-slate-600 hover:border-cobalt/25 hover:text-slate-ink"
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-3 rounded-2xl border border-ice-border bg-white/75 p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-muted uppercase">
               <Compass
@@ -619,18 +673,21 @@ export function InvestmentControlCard({
           </button>
         </div>
 
-        <ElectricButton
-          type="button"
-          variant="primary"
-          size="lg"
-          fullWidth
-          loading={running}
-          disabled={!canRun}
-          icon={<Zap className="h-4 w-4" />}
-          onClick={onRunOptimization}
-        >
-          {t.actions.runOptimization}
-        </ElectricButton>
+        <div className="hidden md:block">
+          <ElectricButton
+            type="button"
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={running}
+            disabled={!canRun}
+            icon={<Zap className="h-4 w-4" />}
+            onClick={onRunOptimization}
+          >
+            {t.actions.runOptimization}
+          </ElectricButton>
+        </div>
+        </div>
       </div>
     </BentoCard>
   );

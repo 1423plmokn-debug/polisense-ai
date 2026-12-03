@@ -286,7 +286,10 @@ export function ThermalSolarCard({
                 <p className="truncate text-[11px] font-medium text-slate-muted">
                   {t.routes.overview.currentTemp}
                 </p>
-                <p className="mt-1 text-lg font-bold text-slate-ink tabular-nums md:text-xl">
+                <p
+                  dir="ltr"
+                  className="mt-1 text-lg font-bold text-slate-ink tabular-nums md:text-xl"
+                >
                   {formatNumber(weatherData.currentTempC, locale, 1)}°C
                 </p>
               </div>
@@ -295,7 +298,10 @@ export function ThermalSolarCard({
                 <p className="truncate text-[11px] font-medium text-cobalt">
                   {t.routes.overview.peakTemp}
                 </p>
-                <p className="mt-1 text-lg font-bold text-cobalt tabular-nums md:text-xl">
+                <p
+                  dir="ltr"
+                  className="mt-1 text-lg font-bold text-cobalt tabular-nums md:text-xl"
+                >
                   {formatNumber(weatherData.peakTempC, locale, 1)}°C
                 </p>
               </div>
@@ -304,7 +310,10 @@ export function ThermalSolarCard({
                 <p className="truncate text-[11px] font-medium text-slate-muted">
                   {t.routes.overview.minTemp}
                 </p>
-                <p className="mt-1 text-lg font-bold text-slate-ink tabular-nums md:text-xl">
+                <p
+                  dir="ltr"
+                  className="mt-1 text-lg font-bold text-slate-ink tabular-nums md:text-xl"
+                >
                   {formatNumber(weatherData.minTempC, locale, 1)}°C
                 </p>
               </div>
@@ -377,7 +386,10 @@ export function ThermalSolarCard({
             </div>
 
             {activeDistrict ? (
-              <span className="shrink-0 text-xs font-bold text-cobalt tabular-nums">
+              <span
+                dir="ltr"
+                className="shrink-0 text-xs font-bold text-cobalt tabular-nums"
+              >
                 {formatNumber(activeDistrict.solar_ghi, locale, 2)} kWh/m²
               </span>
             ) : (

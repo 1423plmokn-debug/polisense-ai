@@ -218,7 +218,7 @@ function DirectoratesWorkspace() {
           </div>
 
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <div className="min-w-[220px] flex-1 sm:flex-none">
+            <div className="w-full min-w-[220px] sm:w-auto sm:flex-1 lg:flex-none">
               <label htmlFor={govSelectId} className="sr-only">
                 {t.routes.directorates.directorateView}
               </label>
@@ -229,7 +229,7 @@ function DirectoratesWorkspace() {
                   setSelectedGovPcode(e.target.value);
                   setSelectedIncidentId(null);
                 }}
-                className="min-h-[44px] w-full cursor-pointer rounded-full border border-ice-border bg-white/92 px-4 text-sm font-semibold text-slate-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_16px_-6px_rgba(0,102,255,0.12)] outline-none transition focus:border-cobalt focus:ring-2 focus:ring-cobalt/20"
+                className="min-h-[44px] w-full touch-manipulation cursor-pointer rounded-full border border-ice-border bg-white/92 px-4 text-sm font-semibold text-slate-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_16px_-6px_rgba(0,102,255,0.12)] outline-none transition focus:border-cobalt focus:ring-2 focus:ring-cobalt/20"
               >
                 {IRAQ_GOVERNORATES.map((gov) => (
                   <option key={gov.pcode} value={gov.pcode}>
@@ -262,7 +262,7 @@ function DirectoratesWorkspace() {
                 aria-pressed={active}
                 onClick={() => setActiveFilter(pill.id)}
                 className={cn(
-                  "inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-4 text-xs font-semibold transition",
+                  "inline-flex min-h-[44px] touch-manipulation cursor-pointer items-center rounded-full border px-4 text-xs font-semibold transition",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
                   active
                     ? "btn-electric border-transparent text-white"

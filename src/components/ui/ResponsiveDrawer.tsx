@@ -1,6 +1,7 @@
 "use client";
 
 import React, {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -19,6 +20,7 @@ import { useLocale } from "@/context/LocaleContext";
 import { cn } from "@/lib/utils";
 
 export type ResponsiveDrawerSize = "md" | "lg";
+export type ResponsiveDrawerBreakpoint = "md" | "lg";
 
 export interface ResponsiveDrawerProps {
   open: boolean;
@@ -29,30 +31,16 @@ export interface ResponsiveDrawerProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   size?: ResponsiveDrawerSize;
+  sheetBreakpoint?: ResponsiveDrawerBreakpoint;
 }
 
-const DESKTOP_MEDIA_QUERY = "(min-width: 768px)";
+const BREAKPOINT_QUERIES: Record<ResponsiveDrawerBreakpoint, string> = {
+  md: "(min-width: 768px)",
+  lg: "(min-width: 1024px)",
+};
 
 function emptySubscribe(): () => void {
   return () => {};
-}
-
-function subscribeDesktopMedia(callback: () => void): () => void {
-  if (typeof window === "undefined") {
-    return () => {};
-  }
-  const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
-  mediaQuery.addEventListener("change", callback);
-  return () => {
-    mediaQuery.removeEventListener("change", callback);
-  };
-}
-
-function getDesktopMediaSnapshot(): boolean {
-  if (typeof window === "undefined") {
-    return true;
-  }
-  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
 }
 
 function getServerTrueSnapshot(): boolean {
@@ -69,7 +57,7 @@ const DESKTOP_SIZE_CLASSES: Record<ResponsiveDrawerSize, string> = {
 };
 
 /**
- * Responsive 2.5D drawer: logical-end Side Drawer on tablet/desktop (>=768px) and swipe-to-dismiss Bottom Sheet on mobile (<768px).
+ * Responsive 2.5D drawer: logical-end Side Drawer on desktop and swipe-to-dismiss Bottom Sheet on mobile/tablet.
  */
 export function ResponsiveDrawer({
   open,
@@ -80,6 +68,7 @@ export function ResponsiveDrawer({
   children,
   footer,
   size = "md",
+  sheetBreakpoint = "md",
 }: ResponsiveDrawerProps) {
   const { dir, t } = useLocale();
   const titleId = useId();
@@ -89,14 +78,38 @@ export function ResponsiveDrawer({
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
 
+  const mediaQueryStr = BREAKPOINT_QUERIES[sheetBreakpoint];
+
+  const subscribeMedia = useCallback(
+    (callback: () => void) => {
+      if (typeof window === "undefined") {
+        return () => {};
+      }
+      const mq = window.matchMedia(mediaQueryStr);
+      mq.addEventListener("change", callback);
+      return () => {
+        mq.removeEventListener("change", callback);
+      };
+    },
+    [mediaQueryStr]
+  );
+
+  const getMediaSnapshot = useCallback(
+    () =>
+      typeof window === "undefined"
+        ? true
+        : window.matchMedia(mediaQueryStr).matches,
+    [mediaQueryStr]
+  );
+
   const isClient = useSyncExternalStore(
     emptySubscribe,
     getServerTrueSnapshot,
     getServerFalseSnapshot
   );
   const isDesktop = useSyncExternalStore(
-    subscribeDesktopMedia,
-    getDesktopMediaSnapshot,
+    subscribeMedia,
+    getMediaSnapshot,
     getServerTrueSnapshot
   );
 
@@ -197,7 +210,7 @@ export function ResponsiveDrawer({
                   "inset-y-0 end-0 w-full max-w-[92vw] rounded-s-[26px] rounded-e-none border-e-0",
                   DESKTOP_SIZE_CLASSES[size]
                 )
-              : "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[26px] border-b-0"
+              : "inset-x-0 bottom-0 max-h-[82dvh] rounded-t-3xl border-b-0 shadow-2xl"
           )}
         >
           {!isDesktop && (

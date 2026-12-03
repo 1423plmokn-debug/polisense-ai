@@ -34,6 +34,7 @@ export const viewport: Viewport = {
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 const LOCALE_INIT_SCRIPT = `(function(){try{var l=localStorage.getItem("polisense_locale");var lang=l==="ar"?"ar":"en";var dir=lang==="ar"?"rtl":"ltr";var el=document.documentElement;el.lang=lang;el.dir=dir;}catch(e){}})();`;
@@ -49,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-dvh overflow-x-hidden bg-ice-canvas-gradient text-slate-ink antialiased">
+      <body className="min-h-[100dvh] overflow-x-clip bg-ice-canvas-gradient text-slate-ink antialiased">
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-0 overflow-hidden"

@@ -5,6 +5,7 @@ import {
   BarChart3,
   BatteryCharging,
   Building2,
+  ChevronDown,
   Coins,
   Filter,
   Layers,
@@ -74,6 +75,7 @@ export function ScenarioResultsSection({
   const [activeScaleFilter, setActiveScaleFilter] = useState<
     InterventionType | "all"
   >("all");
+  const [tierFiltersOpen, setTierFiltersOpen] = useState<boolean>(false);
 
   const liveData = optResult?.status === "success" ? optResult.data : null;
   const errorMessage =
@@ -199,74 +201,91 @@ export function ScenarioResultsSection({
         }
       >
         {running ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <MetricSkeleton variant="kpi" count={4} />
           </div>
         ) : liveData ? (
-          <div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-ice-border bg-white/85 p-3.5">
-              <p className="text-xs font-medium text-slate-muted">
-                {t.kpi.citizensCovered}
-              </p>
-              <p className="mt-1 text-xl font-bold text-cobalt tabular-nums">
-                {formatNumber(liveData.total_citizens_covered, locale, 0)}
-              </p>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+              <div className="rounded-2xl border border-ice-border bg-white/85 p-3.5">
+                <p className="text-xs font-medium text-slate-muted">
+                  {t.kpi.projectsSelected}
+                </p>
+                <p
+                  dir="ltr"
+                  className="mt-1 text-xl font-bold text-slate-ink tabular-nums"
+                >
+                  {formatNumber(liveData.projects_selected_count, locale, 0)}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/55 p-3.5">
+                <p className="text-xs font-medium text-slate-muted">
+                  {locale === "ar"
+                    ? "حصة الطاقة النظيفة"
+                    : "Clean Energy Share"}
+                </p>
+                <p
+                  dir="ltr"
+                  className="mt-1 text-xl font-bold text-emerald-700 tabular-nums"
+                >
+                  {formatNumber(cleanEnergySharePct, locale, 1)}%
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-ice-border bg-white/85 p-3.5">
+                <p className="text-xs font-medium text-slate-muted">
+                  {locale === "ar"
+                    ? "خفض عجز الشبكة"
+                    : "Grid Deficit Reduction"}
+                </p>
+                <p
+                  dir="ltr"
+                  className="mt-1 text-xl font-bold text-emerald-live tabular-nums"
+                >
+                  -{formatNumber(liveData.deficit_reduction_pct, locale, 1)}%
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-ice-border bg-white/85 p-3.5">
+                <p className="text-xs font-medium text-slate-muted">
+                  {t.kpi.citizensCovered}
+                </p>
+                <p
+                  dir="ltr"
+                  className="mt-1 text-xl font-bold text-cobalt tabular-nums"
+                >
+                  {formatNumber(liveData.total_citizens_covered, locale, 0)}
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-ice-border bg-white/85 p-3.5">
-              <p className="text-xs font-medium text-slate-muted">
-                {locale === "ar"
-                  ? "خفض عجز الشبكة"
-                  : "Grid Deficit Reduction"}
-              </p>
-              <p className="mt-1 text-xl font-bold text-emerald-live tabular-nums">
-                -{formatNumber(liveData.deficit_reduction_pct, locale, 1)}%
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-ice-border bg-white/85 p-3.5">
-              <p className="text-xs font-medium text-slate-muted">
-                {t.kpi.projectsSelected}
-              </p>
-              <p className="mt-1 text-xl font-bold text-slate-ink tabular-nums">
-                {formatNumber(liveData.projects_selected_count, locale, 0)}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-cobalt/20 bg-sky-50/55 p-3.5">
-              <p className="text-xs font-medium text-slate-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-cobalt/20 bg-sky-50/60 px-4 py-2.5 text-xs">
+              <span className="font-semibold text-slate-muted">
                 {heroCapitalLabel}
-              </p>
-              <p className="mt-1 text-lg font-bold text-slate-ink tabular-nums">
-                {formatCurrencyAmount(heroCapitalUsd, currency, locale)}
-              </p>
-              <p className="mt-0.5 text-[11px] font-medium text-slate-muted tabular-nums">
-                ≈{" "}
-                {formatCurrencyAmount(
-                  heroCapitalUsd,
-                  secondaryCurrency,
-                  locale,
-                  { compact: true }
-                )}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/55 px-4 py-2.5 text-xs">
-            <div className="flex items-center gap-2 font-semibold text-slate-ink">
-              <Sun className="h-4 w-4 shrink-0 text-emerald-live" aria-hidden="true" />
-              <span>
-                {locale === "ar"
-                  ? "حصة الطاقة النظيفة والمتجددة (الشمسية + الهجينة)"
-                  : "Clean Energy Share (Solar Microgrid + Hybrid BESS)"}
               </span>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span
+                  dir="ltr"
+                  className="font-bold text-slate-ink tabular-nums"
+                >
+                  {formatCurrencyAmount(heroCapitalUsd, currency, locale)}
+                </span>
+                <span
+                  dir="ltr"
+                  className="text-[11px] font-medium text-slate-muted tabular-nums"
+                >
+                  ≈{" "}
+                  {formatCurrencyAmount(
+                    heroCapitalUsd,
+                    secondaryCurrency,
+                    locale,
+                    { compact: true }
+                  )}
+                </span>
+              </div>
             </div>
-            <span className="rounded-full bg-white px-3 py-0.5 font-bold text-emerald-700 tabular-nums shadow-xs">
-              {formatNumber(cleanEnergySharePct, locale, 1)}%
-            </span>
           </div>
-        </div>
         ) : (
           <EmptySyncState
             compact
@@ -296,24 +315,51 @@ export function ScenarioResultsSection({
               </div>
             </div>
 
-            <button
-              type="button"
-              aria-pressed={activeScaleFilter === "all"}
-              onClick={() => setActiveScaleFilter("all")}
-              className={cn(
-                "inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border px-4 text-xs font-semibold transition",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
-                activeScaleFilter === "all"
-                  ? "btn-electric border-transparent text-white"
-                  : "border-ice-border bg-white/90 text-slate-ink hover:border-cobalt/30 hover:text-cobalt"
-              )}
-            >
-              {t.routes.simulator.allInterventionsFilter}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-expanded={tierFiltersOpen}
+                onClick={() => setTierFiltersOpen((prev) => !prev)}
+                className="inline-flex min-h-[44px] touch-manipulation cursor-pointer items-center gap-1.5 rounded-full border border-ice-border bg-white/90 px-3.5 text-xs font-semibold text-cobalt md:hidden"
+              >
+                <span>
+                  {activeScaleFilter === "all"
+                    ? t.routes.simulator.allInterventionsFilter
+                    : formatInterventionLabel(activeScaleFilter, t)}
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "h-3.5 w-3.5 transition-transform",
+                    tierFiltersOpen && "rotate-180"
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={activeScaleFilter === "all"}
+                onClick={() => setActiveScaleFilter("all")}
+                className={cn(
+                  "hidden min-h-[44px] touch-manipulation cursor-pointer items-center justify-center rounded-full border px-4 text-xs font-semibold transition md:inline-flex",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
+                  activeScaleFilter === "all"
+                    ? "btn-electric border-transparent text-white"
+                    : "border-ice-border bg-white/90 text-slate-ink hover:border-cobalt/30 hover:text-cobalt"
+                )}
+              >
+                {t.routes.simulator.allInterventionsFilter}
+              </button>
+            </div>
           </div>
         }
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4",
+            tierFiltersOpen ? "grid" : "hidden md:grid"
+          )}
+        >
           {INTERVENTION_SCALES.map((scale) => {
             const isSelected = activeScaleFilter === scale.type;
             const aggregate = scaleAggregates[scale.type];
@@ -540,7 +586,7 @@ export function ScenarioResultsSection({
                 <table className="w-full min-w-[640px] border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-ice-border text-xs font-semibold text-slate-muted uppercase">
-                      <th className="px-3 py-3 text-start">
+                      <th className="sticky start-0 z-10 bg-white/95 px-3 py-3 text-start backdrop-blur-xs">
                         {locale === "ar"
                           ? "القضاء / المحافظة"
                           : "District / Governorate"}
@@ -567,7 +613,7 @@ export function ScenarioResultsSection({
                         key={`${item.district_id}-${item.intervention_type}`}
                         className="transition-colors hover:bg-sky-50/40"
                       >
-                        <td className="px-3 py-3 text-start">
+                        <td className="sticky start-0 z-10 bg-white/95 px-3 py-3 text-start backdrop-blur-xs">
                           <p className="font-semibold text-slate-ink">
                             {localizeDistrictName(item.district_name, locale)}
                           </p>

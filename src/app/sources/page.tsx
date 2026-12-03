@@ -424,10 +424,16 @@ export default function SourcesPage() {
                 <div className="flex items-center justify-between gap-2 border-t border-ice-border/75 pt-2.5 text-xs">
                   {matched ? (
                     <>
-                      <span className="font-bold text-cobalt tabular-nums">
+                      <span
+                        dir="ltr"
+                        className="font-bold text-cobalt tabular-nums"
+                      >
                         {formatNumber(matched.records_updated, locale)}
                       </span>
-                      <span className="truncate font-mono text-slate-muted tabular-nums">
+                      <span
+                        dir="ltr"
+                        className="truncate font-mono text-slate-muted tabular-nums"
+                      >
                         {matched.synced_at}
                       </span>
                     </>
@@ -480,8 +486,56 @@ export default function SourcesPage() {
         {isInitialLoading ? (
           <MetricSkeleton variant="row" count={5} />
         ) : liveLogs && liveLogs.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
+          <>
+            <div className="space-y-3 md:hidden">
+              {liveLogs.map((entry) => (
+                <article
+                  key={`${entry.id}-card`}
+                  className="space-y-2.5 rounded-2xl border border-ice-border bg-white/90 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="min-w-0 flex-1 truncate text-sm font-bold text-slate-ink">
+                      {localizeFactorSourceName(entry.source_name, locale)}
+                    </h3>
+                    <StatusPill
+                      variant={mapSyncPillVariant(entry.sync_status)}
+                      label={mapSyncLabel(entry.sync_status)}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 border-t border-ice-border/75 pt-2.5 text-xs">
+                    <div>
+                      <p className="text-slate-muted">
+                        {locale === "ar"
+                          ? "السجلات المحدثة"
+                          : "Records Updated"}
+                      </p>
+                      <p
+                        dir="ltr"
+                        className="mt-0.5 font-bold text-cobalt tabular-nums"
+                      >
+                        {formatNumber(entry.records_updated, locale)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-slate-muted">
+                        {locale === "ar" ? "وقت المزامنة" : "Last Synced"}
+                      </p>
+                      <p
+                        dir="ltr"
+                        className="mt-0.5 truncate font-mono text-[11px] text-slate-muted tabular-nums"
+                      >
+                        {entry.synced_at}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[640px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ice-border text-xs font-semibold text-slate-muted uppercase">
                   <th className="px-3 py-3 text-start">
@@ -540,7 +594,8 @@ export default function SourcesPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         ) : (
           <EmptySyncState
             endpoint="GET /api/v1/provenance"

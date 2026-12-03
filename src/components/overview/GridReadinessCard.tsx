@@ -69,7 +69,10 @@ export function GridReadinessCard({
             </div>
           </div>
 
-          <span className="shrink-0 rounded-full border border-ice-border bg-white/85 px-2.5 py-1 text-xs font-semibold text-cobalt tabular-nums">
+          <span
+            dir={gridCoveragePct !== null ? "ltr" : undefined}
+            className="shrink-0 rounded-full border border-ice-border bg-white/85 px-2.5 py-1 text-xs font-semibold text-cobalt tabular-nums"
+          >
             {gridCoveragePct !== null
               ? `${formatNumber(gridCoveragePct, locale, 1)}%`
               : t.routes.overview.awaitingApiCompact}
@@ -164,7 +167,10 @@ export function GridReadinessCard({
                 <p className="truncate text-[11px] font-medium text-slate-muted">
                   {t.routes.overview.substationGapTitle}
                 </p>
-                <p className="mt-0.5 text-lg font-bold text-slate-ink tabular-nums">
+                <p
+                  dir={substationGapKm !== null ? "ltr" : undefined}
+                  className="mt-0.5 text-lg font-bold text-slate-ink tabular-nums"
+                >
                   {substationGapKm !== null
                     ? `${formatNumber(substationGapKm, locale, 1)} km`
                     : t.routes.overview.awaitingApiCompact}
@@ -182,7 +188,10 @@ export function GridReadinessCard({
                       {t.routes.overview.substationsLabel}
                     </span>
                   </span>
-                  <span className="shrink-0 font-bold text-slate-ink tabular-nums">
+                  <span
+                    dir="ltr"
+                    className="shrink-0 font-bold text-slate-ink tabular-nums"
+                  >
                     {activeDistrict
                       ? formatNumber(activeDistrict.substations_count, locale, 0)
                       : "—"}
@@ -199,7 +208,10 @@ export function GridReadinessCard({
                       {t.routes.overview.hospitalsLabel}
                     </span>
                   </span>
-                  <span className="shrink-0 font-bold text-slate-ink tabular-nums">
+                  <span
+                    dir="ltr"
+                    className="shrink-0 font-bold text-slate-ink tabular-nums"
+                  >
                     {activeDistrict
                       ? formatNumber(activeDistrict.hospitals_count, locale, 0)
                       : "—"}

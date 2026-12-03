@@ -5,13 +5,16 @@ import {
   ArrowRight,
   Cable,
   Camera,
+  CheckCircle2,
+  ChevronDown,
   Gauge,
   LocateFixed,
+  MapPin,
   PowerOff,
   RefreshCw,
   Zap,
 } from "lucide-react";
-import { BentoCard, ElectricButton, IconOrb } from "@/components/ui";
+import { BentoCard, ElectricButton, IconOrb, StatusPill } from "@/components/ui";
 import { useLocale } from "@/context/LocaleContext";
 import {
   compressImageToJpeg,
@@ -53,13 +56,17 @@ export function StepVisualCapture({
   onChangeCategory,
   onNext,
 }: StepVisualCaptureProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const fileInputId = useId();
+  const latInputId = useId();
+  const lngInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [compressing, setCompressing] = useState(false);
   const [compressionError, setCompressionError] = useState<string | null>(null);
   const [detectingGps, setDetectingGps] = useState(false);
+  const [gpsVerified, setGpsVerified] = useState(false);
+  const [manualCoordsOpen, setManualCoordsOpen] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
 
   const handleFileSelect = async (
@@ -112,6 +119,7 @@ export function StepVisualCapture({
           Number(pos.coords.latitude.toFixed(6)),
           Number(pos.coords.longitude.toFixed(6))
         );
+        setGpsVerified(true);
         setDetectingGps(false);
       },
       () => {
@@ -257,42 +265,146 @@ export function StepVisualCapture({
                 <h2 className="truncate text-base font-bold text-slate-ink md:text-lg">
                   {t.routes.report.gpsLocation}
                 </h2>
-                <p
-                  dir="ltr"
-                  className="font-mono text-xs font-semibold text-cobalt tabular-nums"
-                >
-                  {lat.toFixed(5)}, {lng.toFixed(5)}
+                <p className="truncate text-xs text-slate-muted">
+                  {gpsVerified
+                    ? locale === "ar"
+                      ? "تم التقاط الموقع الميداني بدقة"
+                      : "Field coordinates captured"
+                    : locale === "ar"
+                      ? "بانتظار تحديد موقع العطل عبر GPS"
+                      : "Tap below to verify outage location"}
                 </p>
               </div>
             </div>
 
-            <ElectricButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              loading={detectingGps}
-              icon={<LocateFixed className="h-4 w-4" />}
-              onClick={handleDetectGps}
-            >
-              {detectingGps
-                ? t.routes.report.detectingGps
-                : t.routes.report.detectGps}
-            </ElectricButton>
+            {gpsVerified ? (
+              <StatusPill
+                variant="verified"
+                label={
+                  locale === "ar"
+                    ? "تم تحديد الموقع بنجاح"
+                    : "Location Verified"
+                }
+              />
+            ) : null}
           </div>
         }
       >
         <div className="space-y-3">
+          <ElectricButton
+            type="button"
+            variant={gpsVerified ? "secondary" : "primary"}
+            size="lg"
+            fullWidth
+            loading={detectingGps}
+            icon={
+              gpsVerified ? (
+                <CheckCircle2 className="h-4 w-4 text-emerald-live" />
+              ) : (
+                <LocateFixed className="h-4 w-4" />
+              )
+            }
+            onClick={handleDetectGps}
+          >
+            {detectingGps
+              ? t.routes.report.detectingGps
+              : gpsVerified
+                ? locale === "ar"
+                  ? "تحديث موقع GPS تلقائياً"
+                  : "Refresh GPS Location"
+                : t.routes.report.detectGps}
+          </ElectricButton>
+
           {gpsError ? (
             <div className="rounded-xl border border-cobalt/25 bg-sky-50/80 px-3.5 py-2.5 text-xs font-medium text-cobalt">
               {gpsError}
             </div>
           ) : null}
 
-          <PinDropMap
-            lat={lat}
-            lng={lng}
-            onChangeCoordinates={onChangeCoordinates}
-          />
+          <button
+            type="button"
+            aria-expanded={manualCoordsOpen}
+            onClick={() => setManualCoordsOpen((prev) => !prev)}
+            className="flex min-h-[44px] w-full touch-manipulation cursor-pointer items-center justify-between gap-2 rounded-2xl border border-ice-border bg-white/90 px-4 py-2 text-xs font-semibold text-slate-ink transition hover:border-cobalt/30 hover:text-cobalt"
+          >
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
+              <span>
+                {locale === "ar"
+                  ? "تعديل الإحداثيات يدوياً"
+                  : "Edit Coordinates"}
+              </span>
+            </span>
+            <ChevronDown
+              className={cn(
+                "h-4 w-4 shrink-0 text-slate-muted transition-transform duration-200",
+                manualCoordsOpen && "rotate-180"
+              )}
+              aria-hidden="true"
+            />
+          </button>
+
+          {manualCoordsOpen ? (
+            <div className="space-y-3 pt-1">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <label
+                    htmlFor={latInputId}
+                    className="block text-[11px] font-semibold text-slate-muted"
+                  >
+                    {locale === "ar" ? "خط العرض" : "Latitude"}
+                  </label>
+                  <input
+                    id={latInputId}
+                    dir="ltr"
+                    type="number"
+                    step="0.0001"
+                    value={lat}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (Number.isFinite(val)) {
+                        onChangeCoordinates(val, lng);
+                        setGpsVerified(true);
+                      }
+                    }}
+                    className="min-h-[44px] w-full rounded-xl border border-ice-border bg-white px-3 text-xs font-semibold text-slate-ink tabular-nums outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label
+                    htmlFor={lngInputId}
+                    className="block text-[11px] font-semibold text-slate-muted"
+                  >
+                    {locale === "ar" ? "خط الطول" : "Longitude"}
+                  </label>
+                  <input
+                    id={lngInputId}
+                    dir="ltr"
+                    type="number"
+                    step="0.0001"
+                    value={lng}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (Number.isFinite(val)) {
+                        onChangeCoordinates(lat, val);
+                        setGpsVerified(true);
+                      }
+                    }}
+                    className="min-h-[44px] w-full rounded-xl border border-ice-border bg-white px-3 text-xs font-semibold text-slate-ink tabular-nums outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20"
+                  />
+                </div>
+              </div>
+
+              <PinDropMap
+                lat={lat}
+                lng={lng}
+                onChangeCoordinates={(nextLat, nextLng) => {
+                  onChangeCoordinates(nextLat, nextLng);
+                  setGpsVerified(true);
+                }}
+              />
+            </div>
+          ) : null}
         </div>
       </BentoCard>
 
@@ -314,7 +426,7 @@ export function StepVisualCapture({
                 aria-pressed={active}
                 onClick={() => onChangeCategory(item.id)}
                 className={cn(
-                  "flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-semibold transition sm:text-sm",
+                  "flex min-h-[48px] touch-manipulation cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-semibold transition sm:text-sm",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
                   active
                     ? "btn-electric border-transparent text-white"

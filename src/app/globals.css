@@ -59,7 +59,7 @@ html[lang="ar"] {
 
 body {
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: linear-gradient(180deg, #f4f9ff 0%, #f8fbff 42%, #ffffff 100%);
   color: var(--foreground);
   font-family: var(--font-active);
@@ -273,6 +273,15 @@ body {
 
   .pb-safe {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

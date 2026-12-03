@@ -55,7 +55,7 @@ export function ElectricButton({
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap transition-all duration-150 select-none disabled:cursor-not-allowed disabled:opacity-55",
+        "inline-flex shrink-0 touch-manipulation cursor-pointer items-center justify-center whitespace-nowrap transition-all duration-150 select-none disabled:cursor-not-allowed disabled:opacity-55",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         fullWidth && "w-full",

@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { ArrowUpRight, Cpu, MapPin } from "lucide-react";
+import React, { useState } from "react";
+import { ArrowUpRight, ChevronDown, Cpu, MapPin } from "lucide-react";
 import {
   BentoCard,
   ElectricButton,
@@ -38,6 +38,7 @@ export function PriorityDistrictsCard({
   onRetry,
 }: PriorityDistrictsCardProps) {
   const { locale, t } = useLocale();
+  const [showAllMobile, setShowAllMobile] = useState(false);
   const districts = overviewData?.top_priority_districts ?? [];
 
   return (
@@ -72,12 +73,14 @@ export function PriorityDistrictsCard({
           <div className="space-y-2.5">
             {districts.map((district, index) => {
               const isSelected = selectedDistrictId === district.id;
+              const hiddenOnMobile = !showAllMobile && index >= 5;
 
               return (
                 <div
                   key={district.id}
                   className={cn(
-                    "flex flex-col gap-2.5 rounded-2xl border p-3 transition-all duration-150 sm:flex-row sm:items-center sm:justify-between",
+                    "flex-col gap-2.5 rounded-2xl border p-3 transition-all duration-150 sm:flex-row sm:items-center sm:justify-between",
+                    hiddenOnMobile ? "hidden md:flex" : "flex",
                     isSelected
                       ? "border-cobalt/45 bg-sky-50/80 shadow-[0_10px_24px_-12px_rgba(0,102,255,0.22)]"
                       : "border-ice-border bg-white/85 hover:border-cobalt/25"
@@ -85,7 +88,10 @@ export function PriorityDistrictsCard({
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-cobalt/10 px-1.5 text-xs font-bold text-cobalt tabular-nums">
+                      <span
+                        dir="ltr"
+                        className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-cobalt/10 px-1.5 text-xs font-bold text-cobalt tabular-nums"
+                      >
                         {index + 1}
                       </span>
                       <p className="truncate text-sm font-semibold text-slate-ink">
@@ -94,7 +100,7 @@ export function PriorityDistrictsCard({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-muted">
-                      <span className="font-bold text-cobalt tabular-nums">
+                      <span dir="ltr" className="font-bold text-cobalt tabular-nums">
                         {formatNumber(district.priority_score, locale, 1)}
                       </span>
                       <span aria-hidden="true">•</span>
@@ -136,6 +142,32 @@ export function PriorityDistrictsCard({
                 </div>
               );
             })}
+
+            {districts.length > 5 ? (
+              <button
+                type="button"
+                aria-expanded={showAllMobile}
+                onClick={() => setShowAllMobile((prev) => !prev)}
+                className="flex min-h-[44px] w-full touch-manipulation cursor-pointer items-center justify-center gap-2 rounded-full border border-ice-border bg-white/95 px-4 text-xs font-semibold text-cobalt shadow-xs transition hover:border-cobalt/35 hover:bg-sky-50 md:hidden"
+              >
+                <span>
+                  {showAllMobile
+                    ? locale === "ar"
+                      ? "عرض أقل"
+                      : "Show Less"
+                    : locale === "ar"
+                      ? `عرض المزيد (${districts.length - 5})`
+                      : `Show More (${districts.length - 5})`}
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "h-3.5 w-3.5 transition-transform",
+                    showAllMobile && "rotate-180"
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+            ) : null}
           </div>
         ) : (
           <EmptySyncState

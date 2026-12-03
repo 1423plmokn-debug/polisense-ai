@@ -111,7 +111,7 @@ export function AppShell({ children }: AppShellProps) {
                   onClick={toggleLocale}
                   aria-label={toggleLocaleAriaLabel}
                   className={cn(
-                    "inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full",
+                    "inline-flex min-h-[44px] min-w-[44px] shrink-0 touch-manipulation cursor-pointer items-center justify-center rounded-full",
                     "border border-ice-border bg-white/90 px-2.5 text-xs font-bold text-slate-ink",
                     "shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_10px_-4px_rgba(0,102,255,0.12)]",
                     "transition-colors hover:border-cobalt/30 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-cobalt"
@@ -127,7 +127,7 @@ export function AppShell({ children }: AppShellProps) {
                   onClick={openSearch}
                   aria-label={t.header.searchButton}
                   className={cn(
-                    "inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full",
+                    "inline-flex min-h-[44px] min-w-[44px] shrink-0 touch-manipulation cursor-pointer items-center justify-center rounded-full",
                     "border border-ice-border bg-white/90 text-slate-ink",
                     "shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_10px_-4px_rgba(0,102,255,0.12)]",
                     "transition-colors hover:border-cobalt/30 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-cobalt"
@@ -264,7 +264,7 @@ export function AppShell({ children }: AppShellProps) {
           {children}
         </main>
 
-        <div className="pb-safe frosted-nav fixed inset-x-3 bottom-3 z-50 rounded-[24px] border border-ice-border bg-white/88 px-1.5 pt-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_20px_48px_-12px_rgba(0,102,255,0.18),0_8px_20px_-4px_rgba(15,23,42,0.08)] md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ice-border/80 bg-white/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_-12px_rgba(0,102,255,0.14)] backdrop-blur-xl md:hidden">
           <Suspense
             fallback={
               <MobileNavLinksFallback onNavigate={closeTransientMenus} />

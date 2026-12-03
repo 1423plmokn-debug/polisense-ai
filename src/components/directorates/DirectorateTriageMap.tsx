@@ -391,7 +391,7 @@ export function DirectorateTriageMap({
         </div>
       </div>
 
-      <div className="relative h-[380px] w-full overflow-hidden rounded-[20px] border border-ice-border bg-sky-50/60 md:h-[460px] xl:h-[560px]">
+      <div className="relative h-[46dvh] min-h-[320px] w-full overflow-hidden rounded-[20px] border border-ice-border bg-sky-50/60 sm:h-[52dvh] lg:h-[560px]">
         <div
           ref={containerRef}
           className="h-full w-full"
@@ -476,6 +476,7 @@ export function DirectorateTriageMap({
               {item.label}
             </p>
             <p
+              dir="ltr"
               className={cn(
                 "mt-0.5 truncate text-xs font-bold tabular-nums",
                 item.accent

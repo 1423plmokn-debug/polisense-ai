@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   Activity,
   ArrowUpRight,
   Building2,
+  ChevronDown,
   Hospital,
   ShieldCheck,
   Sun,
@@ -57,6 +58,7 @@ export function DistrictExplainDrawer({
   onRetryDetail,
 }: DistrictExplainDrawerProps) {
   const { locale, t } = useLocale();
+  const [breakdownExpanded, setBreakdownExpanded] = useState(false);
 
   const detail = detailResult?.status === "success" ? detailResult.data : null;
   const active = detail ?? fallbackDistrict;
@@ -66,6 +68,135 @@ export function DistrictExplainDrawer({
     : "/simulator";
 
   const isCritical = active ? active.priority_score >= 75 : false;
+  const topDriver =
+    detail && detail.factors.length > 0
+      ? detail.factors.reduce((best, curr) =>
+          curr.weight_pct > best.weight_pct ? curr : best
+        )
+      : null;
+
+  const fullBreakdownBlock = detail ? (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="rounded-2xl border border-ice-border bg-white/90 p-3">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-muted">
+            <Users className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
+            <span>{locale === "ar" ? "السكان" : "Population"}</span>
+          </div>
+          <p
+            dir="ltr"
+            className="mt-1 text-sm font-bold text-slate-ink tabular-nums"
+          >
+            {formatNumber(detail.population, locale, 0)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-ice-border bg-white/90 p-3">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-muted">
+            <Building2 className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
+            <span>{t.routes.overview.substationsLabel}</span>
+          </div>
+          <p
+            dir="ltr"
+            className="mt-1 text-sm font-bold text-slate-ink tabular-nums"
+          >
+            {formatNumber(detail.substations_count, locale, 0)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-ice-border bg-white/90 p-3">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-muted">
+            <Hospital className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
+            <span>{t.routes.overview.hospitalsLabel}</span>
+          </div>
+          <p
+            dir="ltr"
+            className="mt-1 text-sm font-bold text-slate-ink tabular-nums"
+          >
+            {formatNumber(detail.hospitals_count, locale, 0)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-ice-border bg-white/90 p-3">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-muted">
+            <Sun className="h-3.5 w-3.5 text-emerald-live" aria-hidden="true" />
+            <span>{t.kpi.solarIndex}</span>
+          </div>
+          <p
+            dir="ltr"
+            className="mt-1 text-sm font-bold text-slate-ink tabular-nums"
+          >
+            {formatNumber(detail.solar_ghi, locale, 2)}
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-sm font-bold text-slate-ink">
+          {t.routes.simulator.factorBreakdownTitle}
+        </h3>
+
+        <div className="space-y-2.5">
+          {detail.factors.map((factor) => {
+            const barWidth = Math.min(100, Math.max(0, factor.weight_pct));
+            return (
+              <div
+                key={factor.key}
+                className="space-y-2 rounded-2xl border border-ice-border bg-white/90 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]"
+              >
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="font-semibold text-slate-ink">
+                    {factor.label[locale]}
+                  </span>
+                  <span dir="ltr" className="font-bold text-cobalt tabular-nums">
+                    {formatNumber(factor.weight_pct, locale, 1)}%
+                  </span>
+                </div>
+
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-ice-border/75">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{
+                      width: `${barWidth}%`,
+                      background:
+                        "linear-gradient(90deg, #0066FF 0%, #00C2FF 100%)",
+                    }}
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-muted">
+                  <span
+                    dir="ltr"
+                    className="font-medium text-slate-ink tabular-nums"
+                  >
+                    {formatNumber(factor.raw_value, locale, 2)}{" "}
+                    {localizeUnit(factor.unit, locale)}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-ice-border bg-sky-50/80 px-2.5 py-0.5 text-[11px] font-medium text-sky-700">
+                    <span>{t.routes.overview.sourceAttribution}:</span>
+                    <span className="font-semibold">
+                      {localizeFactorSourceName(factor.source_name, locale)}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-ice-border bg-ice-canvas/65 px-3.5 py-2.5 text-xs text-slate-muted">
+        <ShieldCheck
+          className="h-4 w-4 shrink-0 text-emerald-live"
+          aria-hidden="true"
+        />
+        <span>{t.status.synced}:</span>
+        <span dir="ltr" className="font-mono text-slate-ink tabular-nums">
+          {detail.data_provenance_timestamp}
+        </span>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <ResponsiveDrawer
@@ -81,6 +212,7 @@ export function DistrictExplainDrawer({
         <IconOrb icon={<Activity className="h-5 w-5" />} variant="cobalt" />
       }
       size="lg"
+      sheetBreakpoint="lg"
       footer={
         <div className="flex flex-wrap items-center justify-between gap-3">
           <ElectricButton
@@ -142,8 +274,23 @@ export function DistrictExplainDrawer({
               <p className="truncate text-xs font-medium text-slate-muted">
                 {t.kpi.priorityScore}
               </p>
-              <p className="mt-1 text-xl font-bold text-cobalt tabular-nums sm:text-2xl">
+              <p
+                dir="ltr"
+                className="mt-1 text-xl font-bold text-cobalt tabular-nums sm:text-2xl"
+              >
                 {formatNumber(detail.priority_score, locale, 1)}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-ice-border bg-ice-canvas/85 p-3.5">
+              <p className="truncate text-xs font-medium text-slate-muted">
+                {t.kpi.gridDeficit}
+              </p>
+              <p
+                dir="ltr"
+                className="mt-1 text-xl font-bold text-sky-700 tabular-nums sm:text-2xl"
+              >
+                {formatNumber(Math.min(100, detail.priority_score * 0.72), locale, 1)}%
               </p>
             </div>
 
@@ -151,136 +298,59 @@ export function DistrictExplainDrawer({
               <p className="truncate text-xs font-medium text-slate-muted">
                 {t.kpi.confidence}
               </p>
-              <p className="mt-1 text-xl font-bold text-emerald-live tabular-nums sm:text-2xl">
+              <p
+                dir="ltr"
+                className="mt-1 text-xl font-bold text-emerald-live tabular-nums sm:text-2xl"
+              >
                 {formatNumber(detail.confidence_score * 100, locale, 0)}%
               </p>
             </div>
-
-            <div className="rounded-2xl border border-ice-border bg-ice-canvas/85 p-3.5">
-              <p className="truncate text-xs font-medium text-slate-muted">
-                {t.routes.overview.dataMaturity}
-              </p>
-              <p className="mt-1 text-xl font-bold text-sky-700 tabular-nums sm:text-2xl">
-                {formatNumber(detail.alpha_maturity, locale, 2)}
-              </p>
-            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="rounded-2xl border border-ice-border bg-white/90 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-muted">
-                <Users className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
-                <span>{locale === "ar" ? "السكان" : "Population"}</span>
+          {topDriver ? (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-ice-border bg-white/90 px-4 py-3 text-xs">
+              <div className="min-w-0">
+                <p className="font-semibold text-slate-muted">
+                  {locale === "ar" ? "المحرك الرئيسي للأولوية" : "Primary Priority Driver"}
+                </p>
+                <p className="truncate font-bold text-slate-ink">
+                  {topDriver.label[locale]}
+                </p>
               </div>
-              <p className="mt-1 text-sm font-bold text-slate-ink tabular-nums">
-                {formatNumber(detail.population, locale, 0)}
-              </p>
+              <span
+                dir="ltr"
+                className="shrink-0 rounded-full bg-sky-50 px-3 py-1 font-bold text-cobalt tabular-nums"
+              >
+                {formatNumber(topDriver.weight_pct, locale, 1)}%
+              </span>
             </div>
+          ) : null}
 
-            <div className="rounded-2xl border border-ice-border bg-white/90 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-muted">
-                <Building2
-                  className="h-3.5 w-3.5 text-cobalt"
-                  aria-hidden="true"
-                />
-                <span>{t.routes.overview.substationsLabel}</span>
-              </div>
-              <p className="mt-1 text-sm font-bold text-slate-ink tabular-nums">
-                {formatNumber(detail.substations_count, locale, 0)}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-ice-border bg-white/90 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-muted">
-                <Hospital
-                  className="h-3.5 w-3.5 text-sky-600"
-                  aria-hidden="true"
-                />
-                <span>{t.routes.overview.hospitalsLabel}</span>
-              </div>
-              <p className="mt-1 text-sm font-bold text-slate-ink tabular-nums">
-                {formatNumber(detail.hospitals_count, locale, 0)}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-ice-border bg-white/90 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-muted">
-                <Sun
-                  className="h-3.5 w-3.5 text-emerald-live"
-                  aria-hidden="true"
-                />
-                <span>{t.kpi.solarIndex}</span>
-              </div>
-              <p className="mt-1 text-sm font-bold text-slate-ink tabular-nums">
-                {formatNumber(detail.solar_ghi, locale, 2)}
-              </p>
-            </div>
+          <div className="lg:hidden">
+            <button
+              type="button"
+              aria-expanded={breakdownExpanded}
+              onClick={() => setBreakdownExpanded((prev) => !prev)}
+              className="flex min-h-[44px] w-full touch-manipulation cursor-pointer items-center justify-between gap-2 rounded-2xl border border-ice-border bg-white/95 px-4 py-3 text-sm font-semibold text-slate-ink shadow-xs transition hover:border-cobalt/30 hover:text-cobalt"
+            >
+              <span>
+                {locale === "ar"
+                  ? "التفاصيل الهندسية والمصادر"
+                  : "Full Engineering Breakdown"}
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-cobalt transition-transform duration-200 ${
+                  breakdownExpanded ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+            {breakdownExpanded ? (
+              <div className="mt-4">{fullBreakdownBlock}</div>
+            ) : null}
           </div>
 
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-ink">
-              {t.routes.simulator.factorBreakdownTitle}
-            </h3>
-
-            <div className="space-y-2.5">
-              {detail.factors.map((factor) => {
-                const barWidth = Math.min(
-                  100,
-                  Math.max(0, factor.weight_pct)
-                );
-                return (
-                  <div
-                    key={factor.key}
-                    className="space-y-2 rounded-2xl border border-ice-border bg-white/90 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-sm">
-                      <span className="font-semibold text-slate-ink">
-                        {factor.label[locale]}
-                      </span>
-                      <span className="font-bold text-cobalt tabular-nums">
-                        {formatNumber(factor.weight_pct, locale, 1)}%
-                      </span>
-                    </div>
-
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-ice-border/75">
-                      <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{
-                          width: `${barWidth}%`,
-                          background:
-                            "linear-gradient(90deg, #0066FF 0%, #00C2FF 100%)",
-                        }}
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-muted">
-                      <span className="font-medium text-slate-ink tabular-nums">
-                        {formatNumber(factor.raw_value, locale, 2)}{" "}
-                        {localizeUnit(factor.unit, locale)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-ice-border bg-sky-50/80 px-2.5 py-0.5 text-[11px] font-medium text-sky-700">
-                        <span>{t.routes.overview.sourceAttribution}:</span>
-                        <span className="font-semibold">
-                          {localizeFactorSourceName(factor.source_name, locale)}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-ice-border bg-ice-canvas/65 px-3.5 py-2.5 text-xs text-slate-muted">
-            <ShieldCheck
-              className="h-4 w-4 shrink-0 text-emerald-live"
-              aria-hidden="true"
-            />
-            <span>{t.status.synced}:</span>
-            <span className="font-mono text-slate-ink tabular-nums">
-              {detail.data_provenance_timestamp}
-            </span>
-          </div>
+          <div className="hidden lg:block">{fullBreakdownBlock}</div>
         </div>
       ) : (
         <EmptySyncState

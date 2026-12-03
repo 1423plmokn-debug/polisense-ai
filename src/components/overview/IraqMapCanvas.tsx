@@ -7,6 +7,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import {
   Activity,
   Building2,
+  ChevronDown,
   Compass,
   Layers,
   Maximize2,
@@ -236,6 +237,7 @@ export function IraqMapCanvas({
   const { locale, t } = useLocale();
 
   const [activeLayer, setActiveLayer] = useState<MapLayerId>("priority");
+  const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [mapReady, setMapReady] = useState<boolean>(false);
   const [mapInitError, setMapInitError] = useState<string | null>(null);
@@ -1138,6 +1140,24 @@ export function IraqMapCanvas({
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              aria-expanded={mobileControlsOpen}
+              onClick={() => setMobileControlsOpen((prev) => !prev)}
+              className="inline-flex min-h-[44px] touch-manipulation cursor-pointer items-center gap-1.5 rounded-full border border-ice-border bg-white/90 px-3 text-xs font-semibold text-slate-ink shadow-xs transition hover:border-cobalt/30 hover:text-cobalt md:hidden"
+            >
+              <Layers className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
+              <span>
+                {layerOptions.find((l) => l.id === activeLayer)?.label}
+              </span>
+              <ChevronDown
+                className={cn(
+                  "h-3.5 w-3.5 text-slate-muted transition-transform",
+                  mobileControlsOpen && "rotate-180"
+                )}
+                aria-hidden="true"
+              />
+            </button>
             <StatusPill variant={overviewData ? "live" : "offline"} />
             {!overviewData && (
               <button
@@ -1161,35 +1181,37 @@ export function IraqMapCanvas({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:hidden">
-          {layerOptions.map((layer) => {
-            const isActive = activeLayer === layer.id;
-            return (
-              <button
-                key={layer.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setActiveLayer(layer.id)}
-                className={cn(
-                  "inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold whitespace-nowrap transition-all",
-                  isActive
-                    ? "btn-electric border-transparent text-white"
-                    : "border-ice-border bg-white/90 text-slate-ink hover:border-cobalt/30 hover:text-cobalt"
-                )}
-              >
-                {layer.icon}
-                <span>{layer.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {mobileControlsOpen ? (
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 md:hidden">
+            {layerOptions.map((layer) => {
+              const isActive = activeLayer === layer.id;
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActiveLayer(layer.id)}
+                  className={cn(
+                    "inline-flex min-h-[44px] touch-manipulation shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold whitespace-nowrap transition-all",
+                    isActive
+                      ? "btn-electric border-transparent text-white"
+                      : "border-ice-border bg-white/90 text-slate-ink hover:border-cobalt/30 hover:text-cobalt"
+                  )}
+                >
+                  {layer.icon}
+                  <span>{layer.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
 
         <div
           className={cn(
             "relative w-full overflow-hidden rounded-[20px] border border-ice-border bg-sky-50/60",
             isExpanded
               ? "min-h-[340px] flex-1"
-              : "h-[380px] md:h-[460px] xl:h-[580px]"
+              : "h-[50dvh] min-h-[340px] sm:h-[56dvh] lg:h-[660px]"
           )}
         >
           <div
@@ -1345,6 +1367,7 @@ export function IraqMapCanvas({
                 {item.label}
               </p>
               <p
+                dir="ltr"
                 className={cn(
                   "mt-0.5 truncate text-xs font-bold tabular-nums",
                   item.accentClass
@@ -1356,7 +1379,12 @@ export function IraqMapCanvas({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-muted">
+        <div
+          className={cn(
+            "flex-wrap items-center justify-between gap-2 text-xs text-slate-muted",
+            mobileControlsOpen ? "flex" : "hidden md:flex"
+          )}
+        >
           <div className="flex flex-wrap items-center gap-3.5">
             {legendItems.map((item) => (
               <span

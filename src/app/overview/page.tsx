@@ -10,7 +10,14 @@ import React, {
   useState,
 } from "react";
 import { useSearchParams } from "next/navigation";
-import { Gauge, RefreshCw, ShieldCheck, Sun, Zap } from "lucide-react";
+import {
+  Gauge,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+  Sun,
+  Zap,
+} from "lucide-react";
 import { DistrictExplainDrawer } from "@/components/overview/DistrictExplainDrawer";
 import {
   findFeatureCentroidById,
@@ -535,6 +542,16 @@ function OverviewCommandCenter() {
       orbVariant: "emerald" as const,
       icon: <Sun className="h-5 w-5" />,
     },
+    {
+      key: "activeCrises",
+      label: t.kpi.activeCrises,
+      value: liveOverview
+        ? formatNumber(liveOverview.kpis.active_verified_crises, locale, 0)
+        : t.routes.overview.awaitingApiCompact,
+      suffix: null,
+      orbVariant: "cobalt" as const,
+      icon: <ShieldAlert className="h-5 w-5" />,
+    },
   ];
 
   return (
@@ -577,7 +594,7 @@ function OverviewCommandCenter() {
                 onChange={(event) =>
                   handleSelectGovernorate(event.target.value)
                 }
-                className="min-h-[44px] w-full cursor-pointer rounded-full border border-ice-border bg-white/92 px-4 text-sm font-semibold text-slate-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_16px_-6px_rgba(0,102,255,0.12)] transition outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20"
+                className="min-h-[44px] w-full touch-manipulation cursor-pointer rounded-full border border-ice-border bg-white/92 px-4 text-sm font-semibold text-slate-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_16px_-6px_rgba(0,102,255,0.12)] transition outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20"
               >
                 <option value="">{t.routes.overview.allIraqOption}</option>
                 {IRAQ_GOVERNORATES.map((gov) => (
@@ -604,24 +621,27 @@ function OverviewCommandCenter() {
 
       <section aria-label={t.routes.overview.title} className="min-w-0">
         {isInitialOverviewLoading ? (
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 md:gap-5">
-            <div className="min-w-[78%] shrink-0 snap-start sm:min-w-0 sm:shrink">
+          <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-4">
+            <div className="min-w-[72%] shrink-0 snap-start sm:min-w-[220px] md:min-w-0 md:shrink">
               <MetricSkeleton variant="kpi" />
             </div>
-            <div className="min-w-[78%] shrink-0 snap-start sm:min-w-0 sm:shrink">
+            <div className="min-w-[72%] shrink-0 snap-start sm:min-w-[220px] md:min-w-0 md:shrink">
               <MetricSkeleton variant="kpi" />
             </div>
-            <div className="min-w-[78%] shrink-0 snap-start sm:min-w-0 sm:shrink">
+            <div className="min-w-[72%] shrink-0 snap-start sm:min-w-[220px] md:min-w-0 md:shrink">
+              <MetricSkeleton variant="kpi" />
+            </div>
+            <div className="min-w-[72%] shrink-0 snap-start sm:min-w-[220px] md:min-w-0 md:shrink">
               <MetricSkeleton variant="kpi" />
             </div>
           </div>
         ) : (
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 md:gap-5">
+          <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-4">
             {kpiCards.map((card) => (
               <BentoCard
                 key={card.key}
                 padding="sm"
-                className="min-w-[78%] shrink-0 snap-start sm:min-w-0 sm:shrink md:p-5"
+                className="min-w-[72%] shrink-0 snap-start sm:min-w-[220px] md:min-w-0 md:shrink md:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1.5">
@@ -630,6 +650,7 @@ function OverviewCommandCenter() {
                     </p>
                     <div className="flex items-baseline gap-1.5">
                       <span
+                        dir={liveOverview ? "ltr" : undefined}
                         className={
                           liveOverview
                             ? "text-xl font-bold tracking-tight text-slate-ink tabular-nums md:text-2xl"
@@ -676,7 +697,7 @@ function OverviewCommandCenter() {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4 md:gap-5 lg:col-span-5">
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:col-span-5 lg:grid-cols-1">
           <ThermalSolarCard
             weatherResult={weatherResult}
             weatherLoading={weatherLoading}
@@ -694,17 +715,19 @@ function OverviewCommandCenter() {
             loading={overviewLoading}
           />
 
-          <PriorityDistrictsCard
-            overviewData={liveOverview}
-            selectedDistrictId={selectedDistrictId}
-            loading={overviewLoading}
-            errorMessage={errorMessage}
-            onViewDistrict={handleViewDistrict}
-            onAnalyzeDistrict={handleAnalyzeDistrict}
-            onRetry={() =>
-              void loadOverview(selectedGovernoratePcode, selectedDistrictId)
-            }
-          />
+          <div className="min-w-0 md:col-span-2 lg:col-span-1">
+            <PriorityDistrictsCard
+              overviewData={liveOverview}
+              selectedDistrictId={selectedDistrictId}
+              loading={overviewLoading}
+              errorMessage={errorMessage}
+              onViewDistrict={handleViewDistrict}
+              onAnalyzeDistrict={handleAnalyzeDistrict}
+              onRetry={() =>
+                void loadOverview(selectedGovernoratePcode, selectedDistrictId)
+              }
+            />
+          </div>
         </div>
       </div>
 
